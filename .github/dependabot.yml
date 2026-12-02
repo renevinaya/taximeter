@@ -1,0 +1,22 @@
+# Dependabot security updates for the npm dependencies.
+# When a Dependabot alert appears, Dependabot opens a pull request that
+# updates package.json and package-lock.json to a fixed version. Security
+# updates must also be turned on in the repository settings (Settings →
+# Advanced Security → Dependabot security updates).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # No routine version updates: with the limit at 0, this entry only
+    # configures security updates.
+    open-pull-requests-limit: 0
+    groups:
+      # One pull request for all open alerts instead of one per package.
+      security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+    commit-message:
+      prefix: "fix(deps)"

@@ -75,5 +75,6 @@ On another host, set the same headers in that host's configuration.
 ## Dependencies
 
 - `package-lock.json` is committed, so use `npm ci` for reproducible installs and `npm install <pkg>@latest` for updates. Then run `npm audit` and `npm run build`.
+- **Dependabot security updates:** [.github/dependabot.yml](.github/dependabot.yml) makes Dependabot open a pull request whenever a Dependabot alert appears. All open alerts are fixed together in one pull request, with commit messages prefixed `fix(deps)`. Routine version updates are off (`open-pull-requests-limit: 0`), so updating to new releases stays a manual step. Security updates also have to be switched on in the repository settings: **Settings → Advanced Security → Dependabot security updates** (Dependabot alerts must be on too). There is no CI, so build a Dependabot branch locally with `npm ci && npm run build` before merging it.
 - **TypeScript stays on 6.x.** `vue-tsc` 3 relies on TypeScript's JavaScript API, which TypeScript 7 no longer ships.
 - **`minimatch` override:** the newest `postcss-prune-var` still depends on minimatch 9, which has known vulnerabilities. The `overrides` entry in [package.json](package.json) forces minimatch 11 for it. Remove the override once `postcss-prune-var` updates its own dependency.

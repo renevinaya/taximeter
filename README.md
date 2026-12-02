@@ -19,7 +19,7 @@ The app is a static single page with no backend. Everything runs in the browser.
 - [PurgeCSS](https://purgecss.com/) and [`postcss-prune-var`](https://www.npmjs.com/package/postcss-prune-var) remove unused CSS rules and custom properties
 - [`zod/mini`](https://zod.dev/packages/mini) validates the stored settings
 - [`format-duration`](https://github.com/ungoldman/format-duration) formats the elapsed time
-- Self-hosted Titillium Web font
+- Self-hosted Titillium Web font and favicon
 
 ## Requirements
 
@@ -47,7 +47,7 @@ npm run serve     # serve the built dist/ locally (vite preview)
 | [src/settings.ts](src/settings.ts) | Loads, validates and saves the settings in `localStorage` |
 | [src/sass/main.scss](src/sass/main.scss) | Brand colours and the Bulma modules in use |
 | [src/sass/fonts.scss](src/sass/fonts.scss), [src/fonts/](src/fonts/) | Self-hosted Titillium Web |
-| [public/](public/) | Files copied unchanged into `dist/` (`robots.txt`) |
+| [public/](public/) | Files copied unchanged into `dist/`: `favicon.svg` and `robots.txt` |
 | [postcss.config.js](postcss.config.js) | PurgeCSS and `postcss-prune-var` |
 | [vite.config.js](vite.config.js) | Vite with the Vue plugin |
 | [customHttp.yml](customHttp.yml) | HTTP security headers for the hosting (see [Deployment](#deployment)) |
@@ -56,6 +56,7 @@ npm run serve     # serve the built dist/ locally (vite preview)
 
 - Bulma is configured in [src/sass/main.scss](src/sass/main.scss): brand colours, the Titillium Web font family, and the widescreen and fullhd breakpoints turned off. To use another Bulma component, add its `@forward "bulma/sass/..."` line there.
 - PurgeCSS keeps only the selectors it finds in `*.vue` files and `index.html`. A class that is only built at runtime from strings (for example `'is-' + colour`) is removed from the CSS. Write class names out in full, as in `useRate ? 'is-link' : undefined`.
+- The favicon, [public/favicon.svg](public/favicon.svg), is a classic taximeter in Material Design's flat style, on a 48 × 48 grid and in the brand colours: a black meter on a taxi-yellow tile, with a blue display showing `1:23` in seven-segment digits, green and red start/stop buttons, and the red "for hire" flag that mechanical taximeters had.
 - The build shows Sass deprecation warnings (`if-function` and others). They come from Bulma's own sources, not from this project, and don't affect the output.
 
 ## Deployment
@@ -64,7 +65,7 @@ npm run serve     # serve the built dist/ locally (vite preview)
 
 [customHttp.yml](customHttp.yml) uses the custom-headers format of [AWS Amplify Hosting](https://docs.aws.amazon.com/amplify/latest/userguide/custom-headers.html) and sets these headers on every path:
 
-- `Content-Security-Policy: default-src 'self'`: the page may load scripts, styles, fonts and images only from its own origin. This is why the font is self-hosted. Anything new loaded from another host needs a matching CSP change.
+- `Content-Security-Policy: default-src 'self'`: the page may load scripts, styles, fonts and images only from its own origin. This is why the font and the favicon are self-hosted. Anything new loaded from another host needs a matching CSP change.
 - `X-Frame-Options: DENY`
 - `Cross-Origin-Opener-Policy: noopener-allow-popups`
 - `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`

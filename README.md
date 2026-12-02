@@ -12,7 +12,8 @@ The app is a static single page with no backend. Everything runs in the browser.
 - The display updates live. **Time | Cost** chooses which total is shown large: the person-time as `h:mm:ss` (for example `1:36:00`), or the cost at the hourly rate (for example `€152.00`). The other one is shown smaller below it.
 - A status tag shows **Running** (someone is on the clock), **Paused** (everyone has left) or **Ready** (no clocks yet). Below the display are the number of people on the clock and a numbered tag for every person: yellow while they are there, plain once they have left.
 - You choose the hourly rate and the currency. The menu offers the ten most traded currencies (BIS Triennial Central Bank Survey 2022): AUD, CAD, CHF, CNY, EUR, GBP, HKD, JPY, SGD and USD. Amounts are formatted with the browser's `Intl.NumberFormat`, so symbols, decimals and separators follow the currency and the visitor's locale (`€152.00`, `152,00 €`, `¥15,200`).
-- The settings (Time or Cost, hourly rate, currency) are kept in the browser's `localStorage` under the key `taximeter`. Each value that is missing or invalid falls back to its default on its own (Time, 95 per hour, EUR), so a currency that is no longer offered resets only the currency.
+- On the first visit the currency comes from the browser's languages: the first one that names a region (`de-CH` → CHF, `en-GB` → GBP) wins, otherwise the region guessed from the first language (`de` → EUR, `en` → USD), otherwise EUR. Browsers don't expose the user's currency, so this is a guess from `navigator.languages`, and someone in Switzerland whose browser only asks for `en-US` gets USD until they pick CHF.
+- The settings (Time or Cost, hourly rate, currency) are kept in the browser's `localStorage` under the key `taximeter`. Each value that is missing or invalid falls back to its default on its own (Time, 95 per hour, the currency from the browser's languages), so a currency that is no longer offered resets only the currency.
 - The people and their clocks are **not** stored. Reloading the page resets the meter.
 - Light and dark mode follow the operating system (Bulma's automatic themes).
 
@@ -47,7 +48,7 @@ npm run serve     # serve the built dist/ locally (vite preview)
 | [index.html](index.html) | Page shell (Bulma `hero is-fullheight`): header, intro, footer and the `#app` mount point |
 | [src/main.ts](src/main.ts) | Creates the Vue app and loads the styles |
 | [src/App.vue](src/App.vue) | The meter: status, Time/Cost switch, display, people, buttons, rate and currency |
-| [src/settings.ts](src/settings.ts) | The currency list; loads, validates and saves the settings in `localStorage` |
+| [src/settings.ts](src/settings.ts) | The currency list and the currency guessed from the browser's languages; loads, validates and saves the settings in `localStorage` |
 | [src/sass/main.scss](src/sass/main.scss) | Brand colours, the Bulma modules in use and the one custom rule |
 | [src/sass/fonts.scss](src/sass/fonts.scss), [src/fonts/](src/fonts/) | Self-hosted Titillium Web (400, 600, 700) |
 | [public/](public/) | Files copied unchanged into `dist/`: `favicon.svg` and `robots.txt` |

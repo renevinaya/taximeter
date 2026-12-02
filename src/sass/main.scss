@@ -2,7 +2,7 @@
 
 @forward "./fonts.scss";
 
-// Set your brand colors
+// Brand colours, also used by the favicon
 $blue: #3998E9;
 $green: #39B54A;
 $yellow: #FDB833;
@@ -12,7 +12,11 @@ $black: #000501;
 @use 'bulma/sass/utilities' with (
     $family-sans-serif: '"Titillium Web", sans-serif',
     $primary: $blue,
-    $link: $green,
+    $link: $blue,
+    $success: $green,
+    $warning: $yellow,
+    $danger: $red,
+    $black: $black,
     $widescreen-enabled: false,
     $fullhd-enabled: false
 );
@@ -22,10 +26,25 @@ $black: #000501;
 @forward "bulma/sass/base";
 @forward "bulma/sass/elements/box";
 @forward "bulma/sass/elements/button";
+@forward "bulma/sass/elements/icon";
+@forward "bulma/sass/elements/notification";
+@forward "bulma/sass/elements/tag";
 @forward "bulma/sass/elements/title";
 @forward "bulma/sass/form";
+@forward "bulma/sass/grid/columns";
+@forward "bulma/sass/layout/container";
 @forward "bulma/sass/layout/hero";
-@forward "bulma/sass/layout/section";
-@forward "bulma/sass/helpers/typography";
+@forward "bulma/sass/layout/level";
 @forward "bulma/sass/helpers/color";
+@forward "bulma/sass/helpers/flexbox";
+@forward "bulma/sass/helpers/spacing";
+@forward "bulma/sass/helpers/typography";
+@forward "bulma/sass/helpers/visibility";
 @forward "bulma/sass/themes";
+
+// The only rule Bulma has no helper for: digits of equal width, so the
+// running meter doesn't jitter.
+.is-tabular {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

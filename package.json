@@ -10,8 +10,6 @@
   },
   "dependencies": {
     "bulma": "^1.0.4",
-    "country-to-currency": "^3.0.2",
-    "format-duration": "^4.0.0",
     "vue": "^3.5.46",
     "zod": "^4.6.7"
   },

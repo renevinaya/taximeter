@@ -8,11 +8,13 @@ The app is a static single page with no backend. Everything runs in the browser.
 
 ## Features
 
-- **+** adds a person and starts their clock. **−** stops the clock of the person who has been there longest. Stopped time still counts towards the total.
-- The total updates live. It shows as a duration such as `1:02:03` (hours:minutes:seconds) or, with **Hourly Rate** on, as a cost such as `147.25 EUR`.
-- You choose the hourly rate and the currency. The currency list holds the ISO 4217 codes that [`country-to-currency`](https://github.com/thiagodp/country-to-currency) maps countries to (154 codes).
-- The settings (rate on/off, hourly rate, currency) are kept in the browser's `localStorage` under the key `taximeter`. If the stored value is missing or invalid, the app falls back to the defaults: 95 EUR per hour, rate off.
+- **Add person** starts a new clock. **Remove** stops the clock of the person who has been there longest; it is disabled while nobody is on the clock. Stopped time still counts towards the total. **Reset** clears all clocks.
+- The display updates live. **Time | Cost** chooses which total is shown large: the person-time as `h:mm:ss` (for example `1:36:00`), or the cost at the hourly rate (for example `€152.00`). The other one is shown smaller below it.
+- A status tag shows **Running** (someone is on the clock), **Paused** (everyone has left) or **Ready** (no clocks yet). Below the display are the number of people on the clock and a numbered tag for every person: yellow while they are there, plain once they have left.
+- You choose the hourly rate and the currency. The menu offers the ten most traded currencies (BIS Triennial Central Bank Survey 2022): AUD, CAD, CHF, CNY, EUR, GBP, HKD, JPY, SGD and USD. Amounts are formatted with the browser's `Intl.NumberFormat`, so symbols, decimals and separators follow the currency and the visitor's locale (`€152.00`, `152,00 €`, `¥15,200`).
+- The settings (Time or Cost, hourly rate, currency) are kept in the browser's `localStorage` under the key `taximeter`. Each value that is missing or invalid falls back to its default on its own (Time, 95 per hour, EUR), so a currency that is no longer offered resets only the currency.
 - The people and their clocks are **not** stored. Reloading the page resets the meter.
+- Light and dark mode follow the operating system (Bulma's automatic themes).
 
 ## Tech stack
 
@@ -20,7 +22,6 @@ The app is a static single page with no backend. Everything runs in the browser.
 - [Bulma 1](https://bulma.io/), compiled from Sass with [`sass-embedded`](https://www.npmjs.com/package/sass-embedded); only the Bulma modules in use are imported
 - [PurgeCSS](https://purgecss.com/) and [`postcss-prune-var`](https://www.npmjs.com/package/postcss-prune-var) remove unused CSS rules and custom properties
 - [`zod/mini`](https://zod.dev/packages/mini) validates the stored settings
-- [`format-duration`](https://github.com/ungoldman/format-duration) formats the elapsed time
 - Self-hosted Titillium Web font and favicon
 
 ## Requirements
@@ -43,12 +44,12 @@ npm run serve     # serve the built dist/ locally (vite preview)
 
 | Path | Purpose |
 |---|---|
-| [index.html](index.html) | Page shell: header, footer and the `#app` mount point |
+| [index.html](index.html) | Page shell (Bulma `hero is-fullheight`): header, intro, footer and the `#app` mount point |
 | [src/main.ts](src/main.ts) | Creates the Vue app and loads the styles |
-| [src/App.vue](src/App.vue) | The meter: people, clocks, total, rate and currency |
-| [src/settings.ts](src/settings.ts) | Loads, validates and saves the settings in `localStorage` |
-| [src/sass/main.scss](src/sass/main.scss) | Brand colours and the Bulma modules in use |
-| [src/sass/fonts.scss](src/sass/fonts.scss), [src/fonts/](src/fonts/) | Self-hosted Titillium Web |
+| [src/App.vue](src/App.vue) | The meter: status, Time/Cost switch, display, people, buttons, rate and currency |
+| [src/settings.ts](src/settings.ts) | The currency list; loads, validates and saves the settings in `localStorage` |
+| [src/sass/main.scss](src/sass/main.scss) | Brand colours, the Bulma modules in use and the one custom rule |
+| [src/sass/fonts.scss](src/sass/fonts.scss), [src/fonts/](src/fonts/) | Self-hosted Titillium Web (400, 600, 700) |
 | [public/](public/) | Files copied unchanged into `dist/`: `favicon.svg` and `robots.txt` |
 | [postcss.config.js](postcss.config.js) | PurgeCSS and `postcss-prune-var` |
 | [vite.config.js](vite.config.js) | Vite with the Vue plugin |
@@ -56,8 +57,11 @@ npm run serve     # serve the built dist/ locally (vite preview)
 
 ## Styling
 
-- Bulma is configured in [src/sass/main.scss](src/sass/main.scss): brand colours, the Titillium Web font family, and the widescreen and fullhd breakpoints turned off. To use another Bulma component, add its `@forward "bulma/sass/..."` line there.
-- PurgeCSS keeps only the selectors it finds in `*.vue` files and `index.html`. A class that is only built at runtime from strings (for example `'is-' + colour`) is removed from the CSS. Write class names out in full, as in `useRate ? 'is-link' : undefined`.
+- The interface is plain Bulma: `hero is-fullheight` for the page, `level` for the header and the rows of the meter, `box`, `notification is-primary` for the display, `tag`, `buttons has-addons` with `is-selected` for the Time/Cost switch, `button`, `columns`, and `field has-addons` for rate and currency. Prefer Bulma components and helpers over custom CSS.
+- The only custom rule is `.is-tabular` in [src/sass/main.scss](src/sass/main.scss): digits of equal width and no line break, so the running display doesn't jitter.
+- Bulma is configured in [src/sass/main.scss](src/sass/main.scss). The brand colours are mapped to Bulma's: primary and link blue `#3998E9`, success green `#39B54A`, warning yellow `#FDB833`, danger red `#DB162F`, black `#000501`. The font family is Titillium Web, and the widescreen and fullhd breakpoints are turned off. Bulma picks the text colour on coloured elements itself, for contrast (black text on the blue display). To use another Bulma component or helper, add its `@forward "bulma/sass/..."` line there.
+- Bulma uses the font weights 400, 600 and 700. Its title weight (800) and button weight (500) fall back to the nearest of those.
+- PurgeCSS keeps only the selectors it finds in `*.vue` files and `index.html`. A class that is only built at runtime from strings (for example `'is-' + colour`) is removed from the CSS. Write class names out in full, as in `:class="{ 'is-warning': active }"`.
 - The favicon, [public/favicon.svg](public/favicon.svg), is a classic taximeter in Material Design's flat style, on a 48 × 48 grid and in the brand colours: a black meter on a taxi-yellow tile, with a blue display showing `1:23` in seven-segment digits, green and red start/stop buttons, and the red "for hire" flag that mechanical taximeters had.
 - The build shows Sass deprecation warnings (`if-function` and others). They come from Bulma's own sources, not from this project, and don't affect the output.
 

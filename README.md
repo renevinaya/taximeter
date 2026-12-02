@@ -4,6 +4,8 @@ A small web app that measures how much time, or money, a group of people spends 
 
 The app is a static single page with no backend. Everything runs in the browser.
 
+**Live:** <https://taximeter.renemueller.eu>
+
 ## Features
 
 - **+** adds a person and starts their clock. **−** stops the clock of the person who has been there longest. Stopped time still counts towards the total.
@@ -61,9 +63,22 @@ npm run serve     # serve the built dist/ locally (vite preview)
 
 ## Deployment
 
-`npm run build` writes a fully static site to `dist/`, which can be served from any static web host. `dist/` is not committed.
+The app is hosted on [AWS Amplify Hosting](https://docs.aws.amazon.com/amplify/latest/userguide/welcome.html) at <https://taximeter.renemueller.eu>, served through Amplify's CloudFront CDN.
 
-[customHttp.yml](customHttp.yml) uses the custom-headers format of [AWS Amplify Hosting](https://docs.aws.amazon.com/amplify/latest/userguide/custom-headers.html) and sets these headers on every path:
+- **Every push to `master` is built and deployed automatically.** Amplify builds the site and publishes `dist/`. Anything merged into `master`, including a Dependabot pull request, goes live within minutes, so build it locally before merging.
+- The repo has no `amplify.yml`, so the build settings (build command and output directory) and the custom domain are kept in the Amplify console.
+- `dist/` is not committed. It is a fully static site, so it could also be served from any other static web host.
+
+To check a deployment, compare the asset names in the live page with a local `npm run build`, and look at the headers:
+
+```sh
+curl -s https://taximeter.renemueller.eu/ | grep assets/
+curl -sI https://taximeter.renemueller.eu/
+```
+
+### HTTP headers
+
+Amplify reads [customHttp.yml](customHttp.yml) ([custom headers](https://docs.aws.amazon.com/amplify/latest/userguide/custom-headers.html)) and sets these headers on every path:
 
 - `Content-Security-Policy: default-src 'self'`: the page may load scripts, styles, fonts and images only from its own origin. This is why the font and the favicon are self-hosted. Anything new loaded from another host needs a matching CSP change.
 - `X-Frame-Options: DENY`
@@ -75,6 +90,6 @@ On another host, set the same headers in that host's configuration.
 ## Dependencies
 
 - `package-lock.json` is committed, so use `npm ci` for reproducible installs and `npm install <pkg>@latest` for updates. Then run `npm audit` and `npm run build`.
-- **Dependabot security updates:** [.github/dependabot.yml](.github/dependabot.yml) makes Dependabot open a pull request whenever a Dependabot alert appears. All open alerts are fixed together in one pull request, with commit messages prefixed `fix(deps)`. Routine version updates are off (`open-pull-requests-limit: 0`), so updating to new releases stays a manual step. Security updates also have to be switched on in the repository settings: **Settings → Advanced Security → Dependabot security updates** (Dependabot alerts must be on too). There is no CI, so build a Dependabot branch locally with `npm ci && npm run build` before merging it.
+- **Dependabot security updates:** [.github/dependabot.yml](.github/dependabot.yml) makes Dependabot open a pull request whenever a Dependabot alert appears. All open alerts are fixed together in one pull request, with commit messages prefixed `fix(deps)`. Routine version updates are off (`open-pull-requests-limit: 0`), so updating to new releases stays a manual step. Security updates also have to be switched on in the repository settings: **Settings → Advanced Security → Dependabot security updates** (Dependabot alerts must be on too). There is no CI, and merging deploys straight to production (see [Deployment](#deployment)), so build a Dependabot branch locally with `npm ci && npm run build` before merging it.
 - **TypeScript stays on 6.x.** `vue-tsc` 3 relies on TypeScript's JavaScript API, which TypeScript 7 no longer ships.
 - **`minimatch` override:** the newest `postcss-prune-var` still depends on minimatch 9, which has known vulnerabilities. The `overrides` entry in [package.json](package.json) forces minimatch 11 for it. Remove the override once `postcss-prune-var` updates its own dependency.

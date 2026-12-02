@@ -80,10 +80,15 @@ curl -sI https://taximeter.renemueller.eu/
 
 Amplify reads [customHttp.yml](customHttp.yml) ([custom headers](https://docs.aws.amazon.com/amplify/latest/userguide/custom-headers.html)) and sets these headers on every path:
 
-- `Content-Security-Policy: default-src 'self'`: the page may load scripts, styles, fonts and images only from its own origin. This is why the font and the favicon are self-hosted. Anything new loaded from another host needs a matching CSP change.
-- `X-Frame-Options: DENY`
-- `Cross-Origin-Opener-Policy: noopener-allow-popups`
-- `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`
+- `Content-Security-Policy: default-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'`
+  - `default-src 'self'`: the page may load scripts, styles, fonts, images and connections only from its own origin. This is why the font and the favicon are self-hosted. Anything new loaded from another host needs a matching CSP change. The build has no inline scripts and no `eval`, so it runs under this policy.
+  - `base-uri`, `form-action` and `frame-ancestors` don't fall back to `default-src`, so they are set explicitly: no `<base>` element, no form submissions, no embedding in frames. `object-src 'none'` blocks plugins.
+  - Trusted Types (`require-trusted-types-for`) is deliberately not set: Vue's runtime writes static content through `innerHTML`.
+- `X-Frame-Options: DENY`: blocks framing (clickjacking) in browsers that predate `frame-ancestors`.
+- `X-Content-Type-Options: nosniff`: browsers use the served content type instead of guessing one.
+- `Referrer-Policy: strict-origin-when-cross-origin`: other sites only see the origin, never the full URL.
+- `Cross-Origin-Opener-Policy: same-origin`: pages on other origins that open the app, or that it opens, get no `window.opener` reference to it.
+- `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`: HTTPS only, for two years. `preload` has no effect on a subdomain; only the apex domain can be submitted to the browsers' HSTS preload list.
 
 On another host, set the same headers in that host's configuration.
 

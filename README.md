@@ -1,24 +1,78 @@
-# taximeter
+# Taximeter
 
-## Project setup
-```
-npm install
+A small web app that measures how much time, or money, a group of people spends together. You can use it for a meeting, for example. It works like a taxi meter: every person who joins starts their own clock, and the display shows the total of all clocks. It shows that total either as a duration (person-time) or as a cost at an hourly rate.
+
+The app is a static single page with no backend. Everything runs in the browser.
+
+## Features
+
+- **+** adds a person and starts their clock. **−** stops the clock of the person who has been there longest. Stopped time still counts towards the total.
+- The total updates live. It shows as a duration such as `1:02:03` (hours:minutes:seconds) or, with **Hourly Rate** on, as a cost such as `147.25 EUR`.
+- You choose the hourly rate and the currency. The currency list holds the ISO 4217 codes that [`country-to-currency`](https://github.com/thiagodp/country-to-currency) maps countries to (154 codes).
+- The settings (rate on/off, hourly rate, currency) are kept in the browser's `localStorage` under the key `taximeter`. If the stored value is missing or invalid, the app falls back to the defaults: 95 EUR per hour, rate off.
+- The people and their clocks are **not** stored. Reloading the page resets the meter.
+
+## Tech stack
+
+- [Vue 3](https://vuejs.org/) (`<script setup>`, TypeScript) built with [Vite 8](https://vite.dev/)
+- [Bulma 1](https://bulma.io/), compiled from Sass with [`sass-embedded`](https://www.npmjs.com/package/sass-embedded); only the Bulma modules in use are imported
+- [PurgeCSS](https://purgecss.com/) and [`postcss-prune-var`](https://www.npmjs.com/package/postcss-prune-var) remove unused CSS rules and custom properties
+- [`zod/mini`](https://zod.dev/packages/mini) validates the stored settings
+- [`format-duration`](https://github.com/ungoldman/format-duration) formats the elapsed time
+- Self-hosted Titillium Web font
+
+## Requirements
+
+- Node.js 20.19+ or 22.12+ (required by Vite 8)
+- npm
+
+## Development
+
+```sh
+npm ci            # install the exact versions from package-lock.json
+npm run dev       # start the Vite dev server with hot reload
+npm run build     # type-check with vue-tsc, then build into dist/
+npm run serve     # serve the built dist/ locally (vite preview)
 ```
 
-### Compiles and hot-reloads for development
-```
-npm run serve
-```
+`npm run build` fails on any TypeScript error, including unused variables and parameters (`strict` mode, see [tsconfig.json](tsconfig.json)). The project has no automated tests and no linter.
 
-### Compiles and minifies for production
-```
-npm run build
-```
+## Project layout
 
-### Lints and fixes files
-```
-npm run lint
-```
+| Path | Purpose |
+|---|---|
+| [index.html](index.html) | Page shell: header, footer and the `#app` mount point |
+| [src/main.ts](src/main.ts) | Creates the Vue app and loads the styles |
+| [src/App.vue](src/App.vue) | The meter: people, clocks, total, rate and currency |
+| [src/settings.ts](src/settings.ts) | Loads, validates and saves the settings in `localStorage` |
+| [src/sass/main.scss](src/sass/main.scss) | Brand colours and the Bulma modules in use |
+| [src/sass/fonts.scss](src/sass/fonts.scss), [src/fonts/](src/fonts/) | Self-hosted Titillium Web |
+| [public/](public/) | Files copied unchanged into `dist/` (`robots.txt`) |
+| [postcss.config.js](postcss.config.js) | PurgeCSS and `postcss-prune-var` |
+| [vite.config.js](vite.config.js) | Vite with the Vue plugin |
+| [customHttp.yml](customHttp.yml) | HTTP security headers for the hosting (see [Deployment](#deployment)) |
 
-### Customize configuration
-See [Configuration Reference](https://cli.vuejs.org/config/).
+## Styling
+
+- Bulma is configured in [src/sass/main.scss](src/sass/main.scss): brand colours, the Titillium Web font family, and the widescreen and fullhd breakpoints turned off. To use another Bulma component, add its `@forward "bulma/sass/..."` line there.
+- PurgeCSS keeps only the selectors it finds in `*.vue` files and `index.html`. A class that is only built at runtime from strings (for example `'is-' + colour`) is removed from the CSS. Write class names out in full, as in `useRate ? 'is-link' : undefined`.
+- The build shows Sass deprecation warnings (`if-function` and others). They come from Bulma's own sources, not from this project, and don't affect the output.
+
+## Deployment
+
+`npm run build` writes a fully static site to `dist/`, which can be served from any static web host. `dist/` is not committed.
+
+[customHttp.yml](customHttp.yml) uses the custom-headers format of [AWS Amplify Hosting](https://docs.aws.amazon.com/amplify/latest/userguide/custom-headers.html) and sets these headers on every path:
+
+- `Content-Security-Policy: default-src 'self'`: the page may load scripts, styles, fonts and images only from its own origin. This is why the font is self-hosted. Anything new loaded from another host needs a matching CSP change.
+- `X-Frame-Options: DENY`
+- `Cross-Origin-Opener-Policy: noopener-allow-popups`
+- `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`
+
+On another host, set the same headers in that host's configuration.
+
+## Dependencies
+
+- `package-lock.json` is committed, so use `npm ci` for reproducible installs and `npm install <pkg>@latest` for updates. Then run `npm audit` and `npm run build`.
+- **TypeScript stays on 6.x.** `vue-tsc` 3 relies on TypeScript's JavaScript API, which TypeScript 7 no longer ships.
+- **`minimatch` override:** the newest `postcss-prune-var` still depends on minimatch 9, which has known vulnerabilities. The `overrides` entry in [package.json](package.json) forces minimatch 11 for it. Remove the override once `postcss-prune-var` updates its own dependency.
